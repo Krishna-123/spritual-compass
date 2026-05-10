@@ -332,6 +332,14 @@
             border-right: 3px solid #8b5a2b;
         }
 
+        /* Status indicator */
+        #status-indicator {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #8b7355;
+            font-style: italic;
+        }
+
         @media (max-width: 600px) {
             .container { padding: 24px 16px 40px; }
             .greeting { font-size: 30px; }
@@ -356,6 +364,7 @@
 
         <div class="greeting" id="greeting"></div>
         <div class="greeting-subtitle" id="greeting-subtitle">Your daily spiritual companions</div>
+        <div id="status-indicator"></div>
 
         <div class="quote-card">
             <div class="quote" id="quote"></div>
@@ -387,26 +396,146 @@
     <div id="error-message" style="display:none;"></div>
 
     <script>
+        // Configuration for data sources
+        const DATA_SOURCES = {
+            quotes: 'https://raw.githubusercontent.com/krishna121212/bhagvad-gita-thoughts/main/quotes.json',
+            images: 'https://raw.githubusercontent.com/krishna121212/bhagvad-gita-thoughts/main/images.json'
+        };
+
         // Load data dynamically from JSON files
         let bhagavadGitaQuotes = [];
         let ramayanaQuotes = [];
         let inspirationalImages = [];
 
-        // Load quotes and images
-        Promise.all([
-            fetch('quotes.json').then(r => r.json()),
-            fetch('images.json').then(r => r.json())
-        ])
-        .then(([quotesData, imagesData]) => {
-            bhagavadGitaQuotes = quotesData.quotes.filter(q => q.source === 'Bhagavad Gita');
-            ramayanaQuotes = quotesData.quotes.filter(q => q.source === 'Ramayana');
-            inspirationalImages = imagesData.images;
-            initApp();
-        })
-        .catch(error => {
-            console.error('Error loading data:', error);
-            showError('Failed to load quotes and images. Please ensure quotes.json and images.json are in the same directory.');
-        });
+        // Check if we're online
+        function isOnline() {
+            return navigator.onLine;
+        }
+
+        // Show status indicator
+        function showStatus(message) {
+            const statusIndicator = document.getElementById('status-indicator');
+            statusIndicator.textContent = message;
+        }
+
+        // Load data from local storage if available
+        function loadFromLocalStorage() {
+            const lastQuote = localStorage.getItem('lastQuote');
+            const lastImage = localStorage.getItem('lastImage');
+
+            if (lastQuote) {
+                try {
+                    const quote = JSON.parse(lastQuote);
+                    document.getElementById('quote').textContent = quote.text;
+                    document.getElementById('quote-reference').textContent = quote.reference;
+                    document.getElementById('quote-hindi').textContent = quote.hindi;
+                    document.getElementById('quote-hindi').className = 'quote-hindi';
+                } catch (e) {
+                    console.error('Error parsing quote from localStorage:', e);
+                }
+            }
+
+            if (lastImage) {
+                try {
+                    const image = JSON.parse(lastImage);
+                    document.getElementById('image').src = image.url;
+                    document.getElementById('image-title').textContent = image.title;
+                    document.getElementById('image-message').textContent = image.message;
+                    document.getElementById('image-hindi').textContent = image.hindi || '';
+                    document.getElementById('image-hindi').className = 'image-hindi';
+                } catch (e) {
+                    console.error('Error parsing image from localStorage:', e);
+                }
+            }
+        }
+
+        // Fetch data from online source
+        async function fetchFromOnline(source, type) {
+            try {
+                const response = await fetch(source);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+
+                if (type === 'quotes') {
+                    bhagavadGitaQuotes = data.quotes.filter(q => q.source === 'Bhagavad Gita');
+                    ramayanaQuotes = data.quotes.filter(q => q.source === 'Ramayana');
+                } else if (type === 'images') {
+                    inspirationalImages = data.images;
+                }
+
+                return data;
+            } catch (error) {
+                console.error(`Error fetching ${type} from online source:`, error);
+                throw error;
+            }
+        }
+
+        // Fetch data with fallback to local storage
+        async function fetchDataWithFallback(source, type) {
+            try {
+                if (isOnline()) {
+                    showStatus('Fetching data from online source...');
+                    const data = await fetchFromOnline(source, type);
+                    showStatus('Connected to internet');
+                    return data;
+                } else {
+                    showStatus('Offline mode - using cached data');
+                    return null;
+                }
+            } catch (error) {
+                showStatus('Failed to fetch data - using cached data');
+                return null;
+            }
+        }
+
+        // Load quotes and images with online/offline support
+        async function loadData() {
+            try {
+                // Try to fetch quotes from online source
+                const quotesData = await fetchDataWithFallback(DATA_SOURCES.quotes, 'quotes');
+                if (quotesData) {
+                    // Save to localStorage for future offline use
+                    localStorage.setItem('quotesData', JSON.stringify(quotesData));
+                } else {
+                    // Fallback to localStorage if online fetch failed
+                    const cachedQuotes = localStorage.getItem('quotesData');
+                    if (cachedQuotes) {
+                        try {
+                            const parsedQuotes = JSON.parse(cachedQuotes);
+                            bhagavadGitaQuotes = parsedQuotes.quotes.filter(q => q.source === 'Bhagavad Gita');
+                            ramayanaQuotes = parsedQuotes.quotes.filter(q => q.source === 'Ramayana');
+                        } catch (e) {
+                            console.error('Error parsing cached quotes:', e);
+                        }
+                    }
+                }
+
+                // Try to fetch images from online source
+                const imagesData = await fetchDataWithFallback(DATA_SOURCES.images, 'images');
+                if (imagesData) {
+                    // Save to localStorage for future offline use
+                    localStorage.setItem('imagesData', JSON.stringify(imagesData));
+                } else {
+                    // Fallback to localStorage if online fetch failed
+                    const cachedImages = localStorage.getItem('imagesData');
+                    if (cachedImages) {
+                        try {
+                            const parsedImages = JSON.parse(cachedImages);
+                            inspirationalImages = parsedImages.images;
+                        } catch (e) {
+                            console.error('Error parsing cached images:', e);
+                        }
+                    }
+                }
+
+                initApp();
+            } catch (error) {
+                console.error('Error loading data:', error);
+                showError('Failed to load quotes and images. Please ensure you have internet connection.');
+            }
+        }
 
         function initApp() {
             updateGreeting();
@@ -474,6 +603,30 @@
         function updateLastVisit() {
             localStorage.setItem('lastVisit', new Date().toISOString());
         }
+
+        // Initialize the application
+        window.addEventListener('DOMContentLoaded', () => {
+            // Show initial status
+            if (isOnline()) {
+                showStatus('Connected to internet');
+            } else {
+                showStatus('Offline mode - using cached data');
+                loadFromLocalStorage();
+            }
+
+            // Load data
+            loadData();
+        });
+
+        // Handle online/offline changes
+        window.addEventListener('online', () => {
+            showStatus('Connected to internet');
+            loadData(); // Reload data when connection is restored
+        });
+
+        window.addEventListener('offline', () => {
+            showStatus('Offline mode - using cached data');
+        });
     </script>
 </body>
 </html>
