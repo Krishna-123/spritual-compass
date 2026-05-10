@@ -1,0 +1,22 @@
+{
+  "images": [
+    {
+      "url": "images/sunrise.svg",
+      "title": "Rising Sun",
+      "message": "Like the sun rises without fail, your clarity will return. Trust the process.",
+      "hindi": "जैसे सूर्य बिना विचलित हुए उगता है, आपकी स्पष्टता वापस आएगी। प्रक्रिया पर भरोसा करें।"
+    },
+    {
+      "url": "images/mountain.svg",
+      "title": "Mountain Serenity",
+      "message": "Stand firm like a mountain. Challenges are temporary, your strength is permanent.",
+      "hindi": "पर्वत की तरह दृढ़ खड़े रहो। चुनौतियाँ अस्थायी हैं, आपकी शक्ति स्थायी है।"
+    },
+    {
+      "url": "images/lotus.svg",
+      "title": "Lotus Wisdom",
+      "message": "The lotus blooms in muddy water. Your challenges are the soil for your growth.",
+      "hindi": "कमल गंदे पानी में खिलता है। आपकी चुनौतियाँ आपके विकास की मिट्टी हैं।"
+    }
+  ]
+}

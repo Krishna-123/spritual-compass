@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spiritual Compass</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background:
+                radial-gradient(ellipse at 20% 0%, rgba(139, 90, 43, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 100%, rgba(107, 142, 35, 0.06) 0%, transparent 50%),
+                linear-gradient(180deg, #fdf6e3 0%, #f5eed6 40%, #faf6eb 100%);
+            text-align: center;
+            padding: 0;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image:
+                repeating-linear-gradient(0deg, transparent, transparent 49px, rgba(139, 90, 43, 0.02) 50px),
+                repeating-linear-gradient(90deg, transparent, transparent 49px, rgba(139, 90, 43, 0.02) 50px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 40px 24px 60px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Decorative top border */
+        .top-ornament {
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg,
+                transparent 0%,
+                #b8860b 15%,
+                #d4a843 30%,
+                #8b5a2b 50%,
+                #d4a843 70%,
+                #b8860b 85%,
+                transparent 100%
+            );
+            border-radius: 2px;
+            margin-bottom: 30px;
+            opacity: 0.6;
+        }
+
+        /* Greeting */
+        .greeting {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 42px;
+            font-weight: 600;
+            color: #3e2723;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+            text-shadow: 0 1px 2px rgba(139, 90, 43, 0.1);
+        }
+
+        .greeting-subtitle {
+            font-size: 15px;
+            color: #8b7355;
+            margin-bottom: 36px;
+            font-weight: 400;
+            letter-spacing: 0.3px;
+        }
+
+        /* Quote card */
+        .quote-card {
+            background: linear-gradient(135deg, #fffdf7 0%, #faf5e8 100%);
+            border: 1px solid #e8dcc8;
+            border-left: 4px solid #b8860b;
+            border-radius: 12px;
+            padding: 40px 44px;
+            margin: 0 auto 30px;
+            max-width: 720px;
+            box-shadow:
+                0 4px 24px rgba(139, 90, 43, 0.08),
+                0 1px 4px rgba(139, 90, 43, 0.04),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            position: relative;
+            text-align: left;
+        }
+
+        .quote-card::before {
+            content: '\201C';
+            position: absolute;
+            top: 12px;
+            left: 20px;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 72px;
+            color: #d4a843;
+            opacity: 0.3;
+            line-height: 1;
+        }
+
+        .quote {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 26px;
+            line-height: 1.6;
+            color: #2c1810;
+            font-weight: 400;
+            margin-bottom: 16px;
+            padding-left: 28px;
+        }
+
+        .quote-reference {
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-style: italic;
+            color: #8b7355;
+            margin-top: 0;
+            padding-left: 28px;
+            font-weight: 500;
+            letter-spacing: 0.2px;
+        }
+
+        .quote-hindi {
+            font-size: 17px;
+            color: #5d4037;
+            margin-top: 14px;
+            padding-left: 28px;
+            line-height: 1.7;
+            font-weight: 400;
+        }
+
+        /* Divider */
+        .divider {
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #b8860b, transparent);
+            margin: 30px auto;
+        }
+
+        /* Image card */
+        .image-card {
+            background: linear-gradient(135deg, #fffdf7 0%, #faf5e8 100%);
+            border: 1px solid #e8dcc8;
+            border-radius: 14px;
+            padding: 16px;
+            max-width: 720px;
+            margin: 0 auto 30px;
+            box-shadow:
+                0 6px 32px rgba(139, 90, 43, 0.07),
+                0 2px 8px rgba(139, 90, 43, 0.04),
+                inset 0 1px 0 rgba(255, 255, 255, 0.7);
+            text-align: center;
+        }
+
+        .image-frame {
+            border: 1px solid #e8dcc8;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #faf6eb;
+        }
+
+        .image-frame img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .image-info {
+            padding: 20px 24px;
+            text-align: left;
+        }
+
+        .image-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 22px;
+            font-weight: 600;
+            color: #3e2723;
+            margin-bottom: 6px;
+        }
+
+        .image-message {
+            font-size: 15px;
+            color: #6d5d4b;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .image-hindi {
+            font-size: 15px;
+            color: #8b7355;
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+        /* Buttons */
+        .buttons {
+            margin: 30px auto;
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #8b5a2b 0%, #a0722b 100%);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            box-shadow:
+                0 3px 12px rgba(139, 90, 43, 0.25),
+                0 1px 3px rgba(139, 90, 43, 0.15);
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 50%;
+            background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 100%);
+            border-radius: 10px 10px 0 0;
+            pointer-events: none;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #6d4620 0%, #8b5a2b 100%);
+            box-shadow:
+                0 6px 20px rgba(139, 90, 43, 0.3),
+                0 2px 6px rgba(139, 90, 43, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+            box-shadow:
+                0 2px 8px rgba(139, 90, 43, 0.2),
+                0 1px 2px rgba(139, 90, 43, 0.1);
+        }
+
+        .btn-green {
+            background: linear-gradient(135deg, #556b2f 0%, #6b8e23 100%);
+        }
+
+        .btn-green:hover {
+            background: linear-gradient(135deg, #445a25 0%, #556b2f 100%);
+            box-shadow:
+                0 6px 20px rgba(85, 107, 47, 0.3),
+                0 2px 6px rgba(85, 107, 47, 0.2);
+        }
+
+        /* Error message */
+        #error-message {
+            color: #7b2d26;
+            background: linear-gradient(135deg, #fdf0ef 0%, #f8e4e1 100%);
+            border: 1px solid #e8c8c4;
+            border-left: 4px solid #c0392b;
+            padding: 18px 24px;
+            border-radius: 10px;
+            max-width: 720px;
+            margin: 20px auto;
+            font-size: 14px;
+        }
+
+        /* Bottom ornament */
+        .bottom-ornament {
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg,
+                transparent 0%,
+                #b8860b 15%,
+                #d4a843 30%,
+                #8b5a2b 50%,
+                #d4a843 70%,
+                #b8860b 85%,
+                transparent 100%
+            );
+            border-radius: 2px;
+            margin-top: 40px;
+            opacity: 0.6;
+        }
+
+        /* Decorative corner elements */
+        .corner-decoration {
+            position: fixed;
+            width: 120px;
+            height: 120px;
+            opacity: 0.03;
+            pointer-events: none;
+        }
+
+        .corner-tl {
+            top: 10px;
+            left: 10px;
+            border-top: 3px solid #8b5a2b;
+            border-left: 3px solid #8b5a2b;
+        }
+
+        .corner-tr {
+            top: 10px;
+            right: 10px;
+            border-top: 3px solid #8b5a2b;
+            border-right: 3px solid #8b5a2b;
+        }
+
+        .corner-bl {
+            bottom: 10px;
+            left: 10px;
+            border-bottom: 3px solid #8b5a2b;
+            border-left: 3px solid #8b5a2b;
+        }
+
+        .corner-br {
+            bottom: 10px;
+            right: 10px;
+            border-bottom: 3px solid #8b5a2b;
+            border-right: 3px solid #8b5a2b;
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 24px 16px 40px; }
+            .greeting { font-size: 30px; }
+            .quote-card { padding: 28px 24px; }
+            .quote { font-size: 20px; padding-left: 20px; }
+            .quote-reference, .quote-hindi { padding-left: 20px; }
+            .quote-card::before { font-size: 52px; left: 12px; top: 8px; }
+            .buttons { gap: 10px; }
+            .btn { padding: 12px 24px; font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Corner decorations -->
+    <div class="corner-decoration corner-tl"></div>
+    <div class="corner-decoration corner-tr"></div>
+    <div class="corner-decoration corner-bl"></div>
+    <div class="corner-decoration corner-br"></div>
+
+    <div class="container">
+        <div class="top-ornament"></div>
+
+        <div class="greeting" id="greeting"></div>
+        <div class="greeting-subtitle" id="greeting-subtitle">Your daily spiritual companions</div>
+
+        <div class="quote-card">
+            <div class="quote" id="quote"></div>
+            <div class="quote-reference" id="quote-reference"></div>
+            <div class="quote-hindi" id="quote-hindi"></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="image-card">
+            <div class="image-frame">
+                <img id="image" width="800" height="600" alt="Spiritual Image">
+            </div>
+            <div class="image-info">
+                <div class="image-title" id="image-title"></div>
+                <div class="image-message" id="image-message"></div>
+                <div class="image-hindi" id="image-hindi"></div>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button id="new-quote" class="btn">New Quote</button>
+            <button id="new-image" class="btn btn-green">New Image</button>
+        </div>
+
+        <div class="bottom-ornament"></div>
+    </div>
+
+    <div id="error-message" style="display:none;"></div>
+
+    <script>
+        // Load data dynamically from JSON files
+        let bhagavadGitaQuotes = [];
+        let ramayanaQuotes = [];
+        let inspirationalImages = [];
+
+        // Load quotes and images
+        Promise.all([
+            fetch('quotes.json').then(r => r.json()),
+            fetch('images.json').then(r => r.json())
+        ])
+        .then(([quotesData, imagesData]) => {
+            bhagavadGitaQuotes = quotesData.quotes.filter(q => q.source === 'Bhagavad Gita');
+            ramayanaQuotes = quotesData.quotes.filter(q => q.source === 'Ramayana');
+            inspirationalImages = imagesData.images;
+            initApp();
+        })
+        .catch(error => {
+            console.error('Error loading data:', error);
+            showError('Failed to load quotes and images. Please ensure quotes.json and images.json are in the same directory.');
+        });
+
+        function initApp() {
+            updateGreeting();
+            loadQuote();
+            loadImage();
+            showLastVisit();
+
+            document.getElementById('new-quote').addEventListener('click', loadQuote);
+            document.getElementById('new-image').addEventListener('click', loadImage);
+        }
+
+        function showError(msg) {
+            document.getElementById('error-message').textContent = msg;
+            document.getElementById('error-message').style.display = 'block';
+        }
+
+        function updateGreeting() {
+            const now = new Date();
+            const hour = now.getHours();
+            let greeting = '';
+            if (hour < 12) greeting = 'Good morning';
+            else if (hour < 18) greeting = 'Good afternoon';
+            else if (hour < 22) greeting = 'Good evening';
+            else greeting = 'Good night';
+            document.getElementById('greeting').textContent = greeting + '!';
+        }
+
+        function showLastVisit() {
+            const lastVisit = localStorage.getItem('lastVisit');
+            if (lastVisit) {
+                const date = new Date(parseInt(lastVisit));
+                const dateStr = date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+                document.getElementById('greeting-subtitle').textContent = `Last visit: ${dateStr}`;
+            }
+        }
+
+        function loadQuote() {
+            const quotes = Math.random() > 0.5 ? bhagavadGitaQuotes : ramayanaQuotes;
+            if (quotes.length === 0) return;
+            const quote = quotes[Math.floor(Math.random() * quotes.length)];
+
+            document.getElementById('quote').textContent = quote.text;
+            document.getElementById('quote-reference').textContent = quote.reference;
+            document.getElementById('quote-hindi').textContent = quote.hindi;
+            document.getElementById('quote-hindi').className = 'quote-hindi';
+
+            // Save to localStorage
+            localStorage.setItem('lastQuote', JSON.stringify(quote));
+        }
+
+        function loadImage() {
+            if (inspirationalImages.length === 0) return;
+            const image = inspirationalImages[Math.floor(Math.random() * inspirationalImages.length)];
+
+            document.getElementById('image').src = image.url;
+            document.getElementById('image-title').textContent = image.title;
+            document.getElementById('image-message').textContent = image.message;
+            document.getElementById('image-hindi').textContent = image.hindi || '';
+            document.getElementById('image-hindi').className = 'image-hindi';
+
+            // Save to localStorage
+            localStorage.setItem('lastImage', JSON.stringify(image));
+        }
+
+        function updateLastVisit() {
+            localStorage.setItem('lastVisit', new Date().toISOString());
+        }
+    </script>
+</body>
+</html>

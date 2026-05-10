@@ -1,0 +1,12 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='800' height='600'>
+<defs>
+<radialGradient id='c'>
+<stop offset='0%' style='stop-color:#FF69B4'/>
+<stop offset='100%' style='stop-color:#FF1493'/>
+</radialGradient>
+</defs>
+<rect width='800' height='600' fill='#FFF0F5'/>
+<circle cx='400' cy='300' r='200' fill='url(#c)' opacity='0.3'/>
+<text x='400' y='320' font-family='Arial' font-size='64' text-anchor='middle'>🌸</text>
+<text x='400' y='420' font-family='Arial' font-size='28' fill='#FF1493' text-anchor='middle'>Bloom Where You Are</text>
+</svg>
